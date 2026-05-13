@@ -1,0 +1,25 @@
+!pip -q install transformers pillow matplotlib
+
+from PIL import Image
+from transformers import BlipProcessor, BlipForConditionalGeneration
+from google.colab import files
+import matplotlib.pyplot as plt
+
+uploaded = files.upload()
+image_path = list(uploaded.keys())[0]
+
+processor = BlipProcessor.from_pretrained("Salesforce/blip-image-captioning-base")
+model = BlipForConditionalGeneration.from_pretrained("Salesforce/blip-image-captioning-base")
+
+image = Image.open(image_path).convert('RGB')
+
+inputs = processor(image, return_tensors="pt")
+output = model.generate(**inputs)
+caption = processor.decode(output[0], skip_special_tokens=True)
+
+plt.imshow(image)
+plt.axis("off")
+plt.title(caption)
+plt.show()
+
+print("Caption:", caption)
